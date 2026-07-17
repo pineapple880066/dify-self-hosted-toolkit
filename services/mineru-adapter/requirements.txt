@@ -1,4 +1,4 @@
-fastapi==0.115.14
+fastapi==0.139.2
 httpx==0.28.1
 pypdf==5.6.1
 python-multipart==0.0.20
