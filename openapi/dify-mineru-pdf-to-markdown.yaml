@@ -1,0 +1,196 @@
+openapi: 3.0.3
+info:
+  title: MinerU PDF to Markdown Adapter
+  version: 0.1.0
+  description: 将 PDF 转换为适合后续切片的 Markdown；规范标题、列表和确定的软断行，并可选对接通用图片上传服务。
+servers:
+  - url: http://mineru-adapter:8080
+security:
+  - ApiKeyAuth: []
+paths:
+  /v1/health:
+    get:
+      operationId: mineru_health
+      summary: 检查 MinerU 服务
+      description: 检查适配服务和 MinerU 解析引擎是否可用。
+      responses:
+        '200':
+          description: 服务状态
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /dify/jobs:
+    post:
+      operationId: mineru_submit_pdf
+      summary: 提交 PDF 转换任务
+      description: 推荐用于普通 PDF。工具的 text 输出就是 job_id，直接传给后续状态工具。
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要转换的 PDF 文件
+                parse_method:
+                  type: string
+                  enum: [auto, txt, ocr]
+                  default: auto
+                  description: auto 自动判断；txt 适合可复制文字 PDF；ocr 适合扫描件。
+                language:
+                  type: string
+                  enum: [ch, ch_server, korean, ta, te, ka, th, el, arabic, east_slavic, cyrillic, devanagari]
+                  default: ch
+                  description: 中文、英文、日文及繁体中文文档使用 ch。
+                formula_enable:
+                  type: boolean
+                  default: false
+                  description: 是否识别公式；开启后会增加 CPU 和内存消耗。
+                table_enable:
+                  type: boolean
+                  default: true
+                  description: 是否识别表格。
+      responses:
+        '200':
+          description: 纯文本 job_id
+          content:
+            text/plain:
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+        '413':
+          $ref: '#/components/responses/ErrorResponse'
+  /dify/jobs/{job_id}/status:
+    get:
+      operationId: mineru_job_status
+      summary: 查询 PDF 转换状态
+      description: 工具 text 输出固定为 PENDING、PROCESSING、COMPLETED 或 FAILED。
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+        - name: wait_seconds
+          in: query
+          required: false
+          description: 长轮询等待秒数。工作流中保持默认 10，可避免循环瞬间耗尽。
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 30
+            default: 10
+      responses:
+        '200':
+          description: 纯文本任务状态
+          content:
+            text/plain:
+              schema:
+                type: string
+                enum: [PENDING, PROCESSING, COMPLETED, FAILED]
+        '404':
+          $ref: '#/components/responses/ErrorResponse'
+  /dify/jobs/{job_id}/markdown:
+    get:
+      operationId: mineru_get_markdown
+      summary: 获取转换后的 Markdown
+      description: 仅在状态为 COMPLETED 后调用。工具的 text 输出就是完整 Markdown。
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: 完整 Markdown 文本
+          content:
+            text/markdown:
+              schema:
+                type: string
+        '404':
+          $ref: '#/components/responses/ErrorResponse'
+        '409':
+          $ref: '#/components/responses/ErrorResponse'
+  /dify/parse:
+    post:
+      operationId: mineru_parse_pdf_sync
+      summary: 同步转换小型 PDF
+      description: 仅建议用于很小的 PDF；工具的 text 输出就是完整 Markdown。
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要转换的 PDF 文件
+                parse_method:
+                  type: string
+                  enum: [auto, txt, ocr]
+                  default: auto
+                language:
+                  type: string
+                  enum: [ch, ch_server, korean, ta, te, ka, th, el, arabic, east_slavic, cyrillic, devanagari]
+                  default: ch
+                formula_enable:
+                  type: boolean
+                  default: false
+                table_enable:
+                  type: boolean
+                  default: true
+      responses:
+        '200':
+          description: 完整 Markdown 文本
+          content:
+            text/markdown:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+        '413':
+          $ref: '#/components/responses/ErrorResponse'
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  parameters:
+    JobId:
+      name: job_id
+      in: path
+      required: true
+      description: 提交工具 text 输出的 job_id
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required: [code, message]
+  responses:
+    ErrorResponse:
+      description: 请求失败
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              ok:
+                type: boolean
+                enum: [false]
+              error:
+                $ref: '#/components/schemas/Error'
+              request_id:
+                type: string
+            required: [ok, error]

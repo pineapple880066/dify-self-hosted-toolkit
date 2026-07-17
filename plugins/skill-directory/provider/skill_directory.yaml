@@ -1,0 +1,38 @@
+credentials_for_provider:
+  base_url:
+    label:
+      en_US: Directory base URL
+      zh_Hans: Directory 服务地址
+    placeholder:
+      en_US: http://skill-directory:8080
+      zh_Hans: http://skill-directory:8080
+    required: true
+    type: text-input
+  api_key:
+    label:
+      en_US: API key
+      zh_Hans: API 密钥
+    placeholder:
+      en_US: Enter SKILL_DIRECTORY_API_KEY
+      zh_Hans: 填写 SKILL_DIRECTORY_API_KEY
+    required: true
+    type: secret-input
+identity:
+  author: pineapple880066
+  name: skill_directory
+  label:
+    en_US: Skill Directory
+    zh_Hans: Skill Directory
+  description:
+    en_US: Deterministic access to knowledge, workflow, and hybrid SKILL.md packages.
+    zh_Hans: 以确定性方式读取知识型、流程型和混合型 SKILL.md 包。
+  icon: icon.svg
+tools:
+  - tools/get_context.yaml
+  - tools/list_skills.yaml
+  - tools/open_skill.yaml
+  - tools/search.yaml
+  - tools/read_file.yaml
+extra:
+  python:
+    source: provider/skill_directory.py

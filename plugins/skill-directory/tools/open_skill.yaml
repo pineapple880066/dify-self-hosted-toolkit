@@ -1,0 +1,47 @@
+identity:
+  name: open_skill
+  author: pineapple880066
+  label:
+    en_US: Open Skill
+    zh_Hans: 打开 Skill
+description:
+  human:
+    en_US: Read a skill's SKILL.md instructions and adapter metadata.
+    zh_Hans: 读取某个 Skill 的 SKILL.md 指令和适配元数据。
+  llm: Open an exact skill to inspect its instructions and declared skill type.
+parameters:
+  - name: skill
+    type: string
+    required: true
+    label:
+      en_US: Skill name
+      zh_Hans: Skill 名称
+    human_description:
+      en_US: Exact skill directory or package name.
+      zh_Hans: 精确的 Skill 目录名或压缩包名。
+    llm_description: Exact skill name from list_skills.
+    form: llm
+  - name: max_lines
+    type: number
+    required: false
+    default: 300
+    label:
+      en_US: Line limit
+      zh_Hans: 行数上限
+    human_description:
+      en_US: Maximum SKILL.md lines to return.
+      zh_Hans: 最多返回的 SKILL.md 行数。
+    llm_description: Maximum instruction lines.
+    form: form
+output_schema:
+  type: object
+  properties:
+    instructions:
+      type: string
+      description: SKILL.md instruction content
+    skill_type:
+      type: string
+      description: knowledge, workflow, or hybrid
+extra:
+  python:
+    source: tools/open_skill.py

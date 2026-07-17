@@ -1,0 +1,261 @@
+openapi: 3.0.3
+info:
+  title: Skill Directory Service for Dify
+  version: 0.1.0
+  description: >-
+    Read-only access to typed Skill packages. Use skill_get_context in a normal Dify workflow
+    to select and retrieve relevant Skill content in one non-LLM call. The lower-level list,
+    open, search, and read operations remain available for Agent-based workflows.
+servers:
+  - url: http://skill-directory:8080
+    description: Private Docker network shared with Dify
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    SkillName:
+      type: string
+      pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+      maxLength: 128
+      description: Exact Skill name returned by skill_list.
+    SkillType:
+      type: string
+      enum: [knowledge, workflow, hybrid]
+      description: >-
+        knowledge answers from read content; workflow coordinates declared Dify tools after
+        permission checks; hybrid chooses between those paths from the user's intent.
+security:
+  - ApiKeyAuth: []
+paths:
+  /v1/health:
+    get:
+      operationId: skill_health
+      summary: Check the Skill directory service
+      description: Use only while configuring or diagnosing the custom tool.
+      responses:
+        "200":
+          description: Service status and number of valid Skill packages.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /v1/skills:
+    get:
+      operationId: skill_list
+      summary: Discover available Skills
+      description: >-
+        Call this when the appropriate Skill is not already known. Select a Skill from its
+        name, description, and skill_type, then call skill_open before reading or acting.
+      responses:
+        "200":
+          description: Skill catalog with names, descriptions, versions, and file counts.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /v1/open:
+    post:
+      operationId: skill_open
+      summary: Open one Skill with its type-specific policy
+      description: >-
+        Always call this after selecting a Skill. It returns SKILL.md together with a strict
+        adapter policy. Knowledge Skills may answer only from files actually read. Workflow
+        Skills require permission and declared mounted tools before actions. Hybrid Skills
+        route informational requests to reading and action requests to controlled tools.
+        This service never executes local scripts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [skill]
+              properties:
+                skill:
+                  $ref: '#/components/schemas/SkillName'
+                max_lines:
+                  type: integer
+                  minimum: 1
+                  maximum: 400
+                  default: 300
+                  description: Maximum SKILL.md lines returned in this call.
+      responses:
+        "200":
+          description: Skill metadata, adapter policy, configuration warnings, and SKILL.md.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /v1/files:
+    post:
+      operationId: skill_list_files
+      summary: List files inside one Skill
+      description: >-
+        Use after skill_open when its instructions refer to a directory or when you need
+        to discover the exact reference file path. An empty prefix lists the whole Skill tree.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [skill]
+              properties:
+                skill:
+                  $ref: '#/components/schemas/SkillName'
+                prefix:
+                  type: string
+                  maxLength: 512
+                  default: ""
+                  description: Optional relative directory or file prefix. Never use an absolute path or '..'.
+      responses:
+        "200":
+          description: Relative paths, byte sizes, and whether each file is readable as text.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /v1/read:
+    post:
+      operationId: skill_read_file
+      summary: Read a text file from one Skill
+      description: >-
+        First call skill_open, then follow only the referenced files needed for the user's request.
+        If has_more is true, continue with next_start_line. Binary files cannot be returned.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [skill, path]
+              properties:
+                skill:
+                  $ref: '#/components/schemas/SkillName'
+                path:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                  default: SKILL.md
+                  description: Relative file path returned by skill_list_files. Start with SKILL.md.
+                start_line:
+                  type: integer
+                  minimum: 1
+                  default: 1
+                  description: First one-based line to return.
+                max_lines:
+                  type: integer
+                  minimum: 1
+                  maximum: 400
+                  default: 200
+                  description: Maximum lines to return in this call.
+      responses:
+        "200":
+          description: Requested text plus pagination metadata.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /v1/search:
+    post:
+      operationId: skill_search
+      summary: Search exact text across Skill files
+      description: >-
+        Deterministic text search without embeddings. Prefer one to three short keywords. Use a
+        specific Skill when known. Read matching files with skill_read_file before answering.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                  description: One to three short exact keywords, for example 考勤 or 停车 车证.
+                skill:
+                  type: string
+                  pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+                  maxLength: 128
+                  nullable: true
+                  description: Optional exact Skill name. Omit only when searching all Skills.
+                limit:
+                  type: integer
+                  minimum: 1
+                  maximum: 20
+                  default: 10
+      responses:
+        "200":
+          description: Matching Skill names, paths, line numbers, and snippets.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /v1/context:
+    post:
+      operationId: skill_get_context
+      summary: Build prompt-ready Skill context in one tool call
+      description: >-
+        Preferred for slow or queued models. This operation deterministically selects relevant
+        Skills, reads SKILL.md, retrieves source excerpts, and returns one prompt-ready context.
+        It performs no LLM calls and no business actions. Put this tool before a single LLM node.
+        For protected content, run the external permission gate before this operation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+                  description: Complete user question from the workflow Start node.
+                skill:
+                  type: string
+                  pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+                  maxLength: 128
+                  nullable: true
+                  description: Optional exact Skill name. Leave empty to select automatically.
+                max_chars:
+                  type: integer
+                  minimum: 2000
+                  maximum: 60000
+                  default: 16000
+                  description: Maximum characters in the prompt-ready context.
+                max_sources:
+                  type: integer
+                  minimum: 1
+                  maximum: 20
+                  default: 8
+                  description: Maximum instruction and source entries returned.
+                max_skills:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                  default: 2
+                  description: Maximum number of automatically selected Skills.
+      responses:
+        "200":
+          description: >-
+            Prompt-ready context, selected Skill metadata, source paths and line numbers, and
+            explicit flags showing that no model or business action was invoked.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true

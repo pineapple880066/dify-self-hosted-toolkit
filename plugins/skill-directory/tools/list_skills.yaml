@@ -1,0 +1,24 @@
+identity:
+  name: list_skills
+  author: pineapple880066
+  label:
+    en_US: List Skills
+    zh_Hans: 查看 Skill 列表
+description:
+  human:
+    en_US: List all available skills and their declared types.
+    zh_Hans: 查看所有可用 Skill 及其声明类型。
+  llm: List the skills available in the configured directory.
+parameters: []
+output_schema:
+  type: object
+  properties:
+    skills_json:
+      type: string
+      description: JSON array of available skills
+    skill_count:
+      type: integer
+      description: Number of available skills
+extra:
+  python:
+    source: tools/list_skills.py

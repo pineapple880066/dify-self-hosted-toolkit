@@ -1,0 +1,105 @@
+identity:
+  name: pdf_to_markdown
+  author: pineapple880066
+  label:
+    en_US: PDF to Markdown
+    zh_Hans: PDF 转 Markdown
+description:
+  human:
+    en_US: Convert one uploaded PDF into Markdown and a downloadable .md file.
+    zh_Hans: 将一个上传的 PDF 转成 Markdown，并返回可下载的 .md 文件。
+  llm: Convert the supplied PDF into Markdown. Use the returned text as document content.
+parameters:
+  - name: file
+    type: file
+    required: true
+    label:
+      en_US: PDF file
+      zh_Hans: PDF 文件
+    human_description:
+      en_US: The PDF document to parse.
+      zh_Hans: 需要解析的 PDF 文档。
+    llm_description: The PDF document to convert to Markdown.
+    form: llm
+  - name: parse_method
+    type: select
+    required: false
+    default: auto
+    label:
+      en_US: Parse method
+      zh_Hans: 解析方式
+    human_description:
+      en_US: Auto, text extraction, or OCR.
+      zh_Hans: 自动、文本提取或 OCR。
+    llm_description: Select auto unless OCR is explicitly needed.
+    form: form
+    options:
+      - value: auto
+        label:
+          en_US: Auto
+          zh_Hans: 自动
+      - value: txt
+        label:
+          en_US: Text
+          zh_Hans: 文本
+      - value: ocr
+        label:
+          en_US: OCR
+          zh_Hans: OCR
+  - name: language
+    type: string
+    required: false
+    default: ch
+    label:
+      en_US: OCR language
+      zh_Hans: OCR 语言
+    human_description:
+      en_US: MinerU OCR language code, for example ch, ch_server, korean, or arabic.
+      zh_Hans: MinerU OCR 语言代码，例如 ch、ch_server、korean 或 arabic。
+    llm_description: OCR language code. Keep ch unless another supported language is required.
+    form: form
+  - name: formula_enable
+    type: boolean
+    required: false
+    default: false
+    label:
+      en_US: Recognize formulas
+      zh_Hans: 识别公式
+    human_description:
+      en_US: Enable formula recognition. This increases processing cost.
+      zh_Hans: 启用公式识别，会增加处理开销。
+    llm_description: Whether to recognize formulas.
+    form: form
+  - name: table_enable
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Recognize tables
+      zh_Hans: 识别表格
+    human_description:
+      en_US: Preserve tables in the generated Markdown.
+      zh_Hans: 在生成的 Markdown 中保留表格。
+    llm_description: Whether to recognize tables.
+    form: form
+output_schema:
+  type: object
+  properties:
+    markdown:
+      type: string
+      description: Generated Markdown content
+    filename:
+      type: string
+      description: Generated Markdown filename
+    pages:
+      type: integer
+      description: Parsed PDF page count
+    images_uploaded:
+      type: integer
+      description: Number of extracted images uploaded by the optional image adapter
+    job_id:
+      type: string
+      description: Upstream MinerU task identifier when available
+extra:
+  python:
+    source: tools/pdf_to_markdown.py

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Skill Directory">
+  <rect width="128" height="128" rx="20" fill="#17212b"/>
+  <path d="M25 33h31l8 9h39v54H25z" fill="#f7f8fa"/>
+  <path d="M25 42h78v14H25z" fill="#168b73"/>
+  <path d="M41 70h46M41 83h37" stroke="#334455" stroke-width="7" stroke-linecap="round"/>
+</svg>

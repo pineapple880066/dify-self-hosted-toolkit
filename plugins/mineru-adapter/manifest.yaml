@@ -1,0 +1,31 @@
+version: 0.1.0
+type: plugin
+author: pineapple880066
+name: mineru_pdf_markdown
+repo: https://github.com/pineapple880066/dify-self-hosted-toolkit
+label:
+  en_US: MinerU PDF to Markdown
+  zh_Hans: MinerU PDF 转 Markdown
+description:
+  en_US: A Dify tool plugin for a self-hosted MinerU PDF-to-Markdown adapter.
+  zh_Hans: 连接自托管 MinerU PDF 转 Markdown 包装服务的 Dify 工具插件。
+icon: icon.svg
+resource:
+  memory: 268435456
+  permission:
+    tool:
+      enabled: true
+plugins:
+  tools:
+    - provider/mineru_adapter.yaml
+meta:
+  version: 0.0.1
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+created_at: 2026-07-17T00:00:00+08:00
+verified: false

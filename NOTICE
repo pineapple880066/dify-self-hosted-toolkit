@@ -1,0 +1,6 @@
+Dify Self-Hosted Toolkit
+Copyright 2026 pineapple880066
+
+This product is an independent community project and is not affiliated with or endorsed by Dify or MinerU.
+
+The repository's original wrapper, service, and plugin code is licensed under Apache License 2.0. MinerU, PyTorch, Dify, the Dify Plugin SDK, and other dependencies are separate projects governed by their own licenses. The optional MinerU image build downloads MinerU and its dependencies; review their current license terms before distribution or commercial use. No MinerU model weights are stored in this repository.

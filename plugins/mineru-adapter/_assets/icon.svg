@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="MinerU PDF adapter">
+  <rect width="128" height="128" rx="20" fill="#17212b"/>
+  <path d="M34 22h42l20 20v64H34z" fill="#f7f8fa"/>
+  <path d="M76 22v20h20" fill="#dfe5ea"/>
+  <path d="M45 62h40M45 76h32M45 90h36" stroke="#168b73" stroke-width="7" stroke-linecap="round"/>
+</svg>

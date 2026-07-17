@@ -1,0 +1,103 @@
+openapi: 3.0.3
+info:
+  title: Skill Context Fast for Dify
+  version: 0.1.0
+  description: >-
+    Build prompt-ready context from local Skill packages in one deterministic HTTP call.
+    This tool invokes no LLM and performs no business action. Use it before one normal LLM node.
+servers:
+  - url: http://skill-directory:8080
+    description: Private Docker network shared with Dify
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+security:
+  - ApiKeyAuth: []
+paths:
+  /v1/context:
+    post:
+      operationId: skill_get_context
+      summary: Retrieve relevant Skill context without an Agent loop
+      description: >-
+        Pass the complete user question. The service selects relevant Skills, reads their
+        instructions and source files, and returns prompt-ready context with source paths and
+        line numbers. Run the external permission gate first when content is protected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+                  description: Complete user question from the workflow Start node.
+                skill:
+                  type: string
+                  pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+                  maxLength: 128
+                  nullable: true
+                  description: Optional exact Skill name. Leave empty for automatic selection.
+                max_chars:
+                  type: integer
+                  minimum: 2000
+                  maximum: 60000
+                  default: 16000
+                  description: Maximum characters in the prompt-ready context.
+                max_sources:
+                  type: integer
+                  minimum: 1
+                  maximum: 20
+                  default: 8
+                  description: Maximum instruction and excerpt sources returned.
+                max_skills:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                  default: 2
+                  description: Maximum automatically selected Skills.
+      responses:
+        "200":
+          description: Prompt-ready context and retrieval metadata.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - sufficient_context
+                  - selected_skills
+                  - sources
+                  - context
+                properties:
+                  ok:
+                    type: boolean
+                  sufficient_context:
+                    type: boolean
+                    description: False when no Skill content is relevant enough to answer.
+                  selected_skills:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  context:
+                    type: string
+                    description: Prompt-ready Skill instructions and relevant source excerpts.
+                  retrieval_model_calls:
+                    type: integer
+                    enum: [0]
+                  action_execution:
+                    type: string
+                    enum: [not_performed]
+                additionalProperties: true

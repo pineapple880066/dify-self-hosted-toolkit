@@ -1,0 +1,95 @@
+identity:
+  name: get_skill_context
+  author: pineapple880066
+  label:
+    en_US: Get Skill Context
+    zh_Hans: 获取 Skill 上下文
+description:
+  human:
+    en_US: Select relevant skills and build prompt-ready context in one deterministic call.
+    zh_Hans: 一次确定性调用完成 Skill 选择、引用检索和可直接用于提示词的上下文拼装。
+  llm: Retrieve grounded context from knowledge, workflow, or hybrid skills without additional model calls.
+parameters:
+  - name: query
+    type: string
+    required: true
+    label:
+      en_US: User request
+      zh_Hans: 用户问题
+    human_description:
+      en_US: The request that needs skill instructions or knowledge.
+      zh_Hans: 需要 Skill 指令或知识支持的问题。
+    llm_description: The complete user request to ground with a skill.
+    form: llm
+  - name: skill
+    type: string
+    required: false
+    default: ""
+    label:
+      en_US: Skill name
+      zh_Hans: Skill 名称
+    human_description:
+      en_US: Optional exact skill name. Leave blank for deterministic routing.
+      zh_Hans: 可选的精确 Skill 名称；留空时由服务确定性路由。
+    llm_description: Exact skill name when already known; otherwise leave empty.
+    form: llm
+  - name: max_chars
+    type: number
+    required: false
+    default: 16000
+    label:
+      en_US: Context character limit
+      zh_Hans: 上下文字数上限
+    human_description:
+      en_US: Maximum context size from 2000 to 60000 characters.
+      zh_Hans: 上下文长度上限，范围 2000 到 60000 字符。
+    llm_description: Maximum returned context size.
+    form: form
+  - name: max_sources
+    type: number
+    required: false
+    default: 8
+    label:
+      en_US: Source limit
+      zh_Hans: 引用数量上限
+    human_description:
+      en_US: Maximum number of source files to include.
+      zh_Hans: 最多包含的来源文件数量。
+    llm_description: Maximum source count.
+    form: form
+  - name: max_skills
+    type: number
+    required: false
+    default: 2
+    label:
+      en_US: Skill limit
+      zh_Hans: Skill 数量上限
+    human_description:
+      en_US: Maximum number of skills selected when routing automatically.
+      zh_Hans: 自动路由时最多选择的 Skill 数量。
+    llm_description: Maximum selected skill count.
+    form: form
+output_schema:
+  type: object
+  properties:
+    context:
+      type: string
+      description: Prompt-ready grounded context
+    sufficient_context:
+      type: boolean
+      description: Whether the directory found enough matching content
+    retrieval_mode:
+      type: string
+      description: Retrieval strategy used by the service
+    retrieval_model_calls:
+      type: integer
+      description: Model calls used during retrieval; normally zero
+    selected_skills_json:
+      type: string
+      description: JSON array describing selected skills and their types
+    sources_json:
+      type: string
+      description: JSON array describing included source files
+extra:
+  python:
+    source: tools/get_context.py

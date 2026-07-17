@@ -1,0 +1,59 @@
+identity:
+  name: search_skills
+  author: pineapple880066
+  label:
+    en_US: Search Skills
+    zh_Hans: 搜索 Skill
+description:
+  human:
+    en_US: Search SKILL.md files and references without an LLM call.
+    zh_Hans: 不调用大模型，搜索 SKILL.md 及引用文件。
+  llm: Search skill files for literal and token matches.
+parameters:
+  - name: query
+    type: string
+    required: true
+    label:
+      en_US: Search query
+      zh_Hans: 搜索词
+    human_description:
+      en_US: Text to search for.
+      zh_Hans: 要搜索的文字。
+    llm_description: Search query.
+    form: llm
+  - name: skill
+    type: string
+    required: false
+    default: ""
+    label:
+      en_US: Skill name
+      zh_Hans: Skill 名称
+    human_description:
+      en_US: Optional exact skill scope.
+      zh_Hans: 可选的精确 Skill 范围。
+    llm_description: Optional exact skill name.
+    form: llm
+  - name: limit
+    type: number
+    required: false
+    default: 10
+    label:
+      en_US: Result limit
+      zh_Hans: 结果数量上限
+    human_description:
+      en_US: Maximum number of matches.
+      zh_Hans: 最多返回的匹配数量。
+    llm_description: Maximum match count.
+    form: form
+output_schema:
+  type: object
+  properties:
+    matches_json:
+      type: string
+      description: JSON array of search matches
+    match_count:
+      type: integer
+      description: Number of returned matches
+extra:
+  python:
+    source: tools/search.py

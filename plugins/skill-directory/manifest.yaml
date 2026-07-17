@@ -1,0 +1,31 @@
+version: 0.1.0
+type: plugin
+author: pineapple880066
+name: skill_directory
+repo: https://github.com/pineapple880066/dify-self-hosted-toolkit
+label:
+  en_US: Skill Directory
+  zh_Hans: Skill Directory
+description:
+  en_US: Dify tools for a self-hosted SKILL.md directory service.
+  zh_Hans: 连接自托管 SKILL.md 目录服务的 Dify 工具插件。
+icon: icon.svg
+resource:
+  memory: 134217728
+  permission:
+    tool:
+      enabled: true
+plugins:
+  tools:
+    - provider/skill_directory.yaml
+meta:
+  version: 0.0.1
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+created_at: 2026-07-17T00:00:00+08:00
+verified: false

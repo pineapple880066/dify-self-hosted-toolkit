@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  mineru-adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r services/mineru-adapter/requirements-dev.txt ruff==0.12.8
+      - run: PYTHONPATH=services/mineru-adapter python -m pytest services/mineru-adapter/tests
+      - run: python -m ruff check services/mineru-adapter
+      - run: docker build -t test/mineru-adapter services/mineru-adapter
+
+  skill-directory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r services/skill-directory/requirements-dev.txt
+      - run: PYTHONPATH=services/skill-directory python -m pytest services/skill-directory/tests
+      - run: python -m ruff check services/skill-directory
+      - run: docker build -t test/skill-directory services/skill-directory
+
+  metadata-and-packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install PyYAML==6.0.2 pytest==8.4.2 ruff==0.12.8 openapi-spec-validator==0.7.2
+      - run: python -m pytest tests
+      - run: python -m ruff check plugins tests
+      - run: ./scripts/check-secrets.sh
+      - name: Download Dify CLI
+        env:
+          DIFY_CLI_VERSION: "0.6.2"
+          DIFY_CLI_SHA256: "9e820e5c674a409ecce930c5a5eb6d54b3ae957e6efa85d65e1c81113e8d856f"
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/dify" \
+            "https://github.com/langgenius/dify-plugin-daemon/releases/download/${DIFY_CLI_VERSION}/dify-plugin-linux-amd64"
+          echo "${DIFY_CLI_SHA256}  $RUNNER_TEMP/dify" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/dify"
+          "$RUNNER_TEMP/dify" version
+      - run: DIFY_PLUGIN_CLI="$RUNNER_TEMP/dify" ./scripts/package-plugins.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dify-plugin-packages
+          path: dist/

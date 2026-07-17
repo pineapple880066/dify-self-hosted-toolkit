@@ -1,0 +1,71 @@
+identity:
+  name: read_skill_file
+  author: pineapple880066
+  label:
+    en_US: Read Skill File
+    zh_Hans: 读取 Skill 文件
+description:
+  human:
+    en_US: Read a bounded line range from one file inside a skill package.
+    zh_Hans: 读取 Skill 包内某个文件的有限行范围。
+  llm: Read a known file path inside an exact skill package.
+parameters:
+  - name: skill
+    type: string
+    required: true
+    label:
+      en_US: Skill name
+      zh_Hans: Skill 名称
+    human_description:
+      en_US: Exact skill name.
+      zh_Hans: 精确的 Skill 名称。
+    llm_description: Exact skill name.
+    form: llm
+  - name: path
+    type: string
+    required: true
+    default: SKILL.md
+    label:
+      en_US: Relative path
+      zh_Hans: 相对路径
+    human_description:
+      en_US: Safe relative path inside the skill package.
+      zh_Hans: Skill 包内的安全相对路径。
+    llm_description: File path returned by a skill search or source list.
+    form: llm
+  - name: start_line
+    type: number
+    required: false
+    default: 1
+    label:
+      en_US: Start line
+      zh_Hans: 起始行
+    human_description:
+      en_US: First one-based line to return.
+      zh_Hans: 从第几行开始返回，行号从 1 开始。
+    llm_description: First line to read.
+    form: form
+  - name: max_lines
+    type: number
+    required: false
+    default: 200
+    label:
+      en_US: Line limit
+      zh_Hans: 行数上限
+    human_description:
+      en_US: Maximum lines to return.
+      zh_Hans: 最多返回的行数。
+    llm_description: Maximum line count.
+    form: form
+output_schema:
+  type: object
+  properties:
+    content:
+      type: string
+      description: File content
+    path:
+      type: string
+      description: Resolved safe relative path
+extra:
+  python:
+    source: tools/read_file.py

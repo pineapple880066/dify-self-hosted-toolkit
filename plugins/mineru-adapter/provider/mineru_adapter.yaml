@@ -1,0 +1,34 @@
+credentials_for_provider:
+  base_url:
+    label:
+      en_US: Adapter base URL
+      zh_Hans: 包装服务地址
+    placeholder:
+      en_US: http://mineru-adapter:8080
+      zh_Hans: http://mineru-adapter:8080
+    required: true
+    type: text-input
+  api_key:
+    label:
+      en_US: API key
+      zh_Hans: API 密钥
+    placeholder:
+      en_US: Enter MINERU_TOOL_API_KEY
+      zh_Hans: 填写 MINERU_TOOL_API_KEY
+    required: true
+    type: secret-input
+identity:
+  author: pineapple880066
+  name: mineru_adapter
+  label:
+    en_US: MinerU PDF Adapter
+    zh_Hans: MinerU PDF 包装器
+  description:
+    en_US: Convert an uploaded PDF to Markdown through a self-hosted MinerU adapter.
+    zh_Hans: 通过自托管 MinerU 包装服务把上传的 PDF 转换为 Markdown。
+  icon: icon.svg
+tools:
+  - tools/pdf_to_markdown.yaml
+extra:
+  python:
+    source: provider/mineru_adapter.py
